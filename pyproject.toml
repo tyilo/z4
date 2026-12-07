@@ -1,21 +1,15 @@
 [project]
 name = "z4-solver"
-version = "2024.12.14.1"
+version = "2026.12.07"
 description = "z3++"
 readme = "README.md"
-authors = [
-	{ name = "Asger Hautop Drewsen", email = "asger@tyilo.com" }
-]
+authors = [{ name = "Asger Hautop Drewsen", email = "asger@tyilo.com" }]
 license.text = "GPL-3.0-only"
 requires-python = ">=3.10"
-dependencies = [
-    "z3-solver>=4.13.3.0",
-]
+dependencies = ["z3-solver>=4.13.3.0"]
 
 [dependency-groups]
-dev = [
-    "pytest>=8.3.4",
-]
+dev = ["pytest>=8.3.4"]
 
 [project.urls]
 Repository = "https://github.com/Tyilo/z4"

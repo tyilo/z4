@@ -180,7 +180,7 @@ wheels = [
 
 [[package]]
 name = "z4-solver"
-version = "2024.12.14.1"
+version = "2026.12.7"
 source = { editable = "." }
 dependencies = [
     { name = "z3-solver" },
