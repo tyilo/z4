@@ -39,6 +39,19 @@ class Z3UnknownError(Z3SolveError):
     """Z3 doesn't know whether the constraints can be satisfied."""
 
 
+class Z3MultipleSolutionsError(Z3SolveError):
+    """Z3 has found multiple solutions to the constraints."""
+
+    model1: ModelRef
+    model2: ModelRef
+
+    def __init__(self, model1: ModelRef, model2: ModelRef) -> None:
+        """Initialize from two models containing different solutions."""
+        super().__init__(model1, model2)
+        self.model1 = model1
+        self.model2 = model2
+
+
 class Z3CounterExampleError(Z3SolveError):
     """A counterexample to the theorem was found."""
 
@@ -59,6 +72,11 @@ class Z3UnboundedError(Z3SolveError):
         """Initialize from a feasible model."""
         super().__init__(model)
         self.model = model
+
+
+def as_ints(model: ModelRef) -> dict[str, int]:
+    """Convert a Z3 model to a dictionary of variable names and their integer values."""
+    return {f.name(): model[f].as_long() for f in model}
 
 
 def easy_solve(constraints: Iterable[BoolRef]) -> ModelRef:
@@ -86,14 +104,6 @@ def find_all_solutions(constraints: Iterable[BoolRef]) -> Iterable[ModelRef]:
 
     :raises Z3UnknownError: if Z3 can't determine whether the constraints
                             can be satisfied
-
-    >>> def normalize_result(r):
-    ...     return sorted(sorted((f.name(), m[f].as_long()) for f in m) for m in r)
-    >>> a, b, c = Ints("a b c")
-    >>> normalize_result(find_all_solutions([0 <= a, a < 3]))
-    [[('a', 0)], [('a', 1)], [('a', 2)]]
-    >>> normalize_result(find_all_solutions([0 <= a, a < 2, b == 2 * a]))
-    [[('a', 0), ('b', 0)], [('a', 1), ('b', 2)]]
     """
     solver = Solver()
     solver.add(*constraints)
@@ -108,6 +118,28 @@ def find_all_solutions(constraints: Iterable[BoolRef]) -> Iterable[ModelRef]:
         yield model
 
         solver.add(Not(And([f() == model[f] for f in model if f.arity() == 0])))
+
+
+def easy_solve_unique(constraints: Iterable[BoolRef]) -> ModelRef:
+    """
+    Try to find a unique model satisfying the constraints.
+
+    :raises Z3UnsatError: if the constraints can't be satisfied
+    :raises Z3MultipleSolutionsError: if the constraints can be satisfied
+                                      with multiple models
+    :raises Z3UnknownError: if Z3 can't determine whether the constraints
+                            can be satisfied
+    """
+    it = find_all_solutions(constraints)
+    try:
+        model = next(it)
+    except StopIteration:
+        raise Z3UnsatError from None
+    try:
+        model2 = next(it)
+        raise Z3MultipleSolutionsError(model, model2)
+    except StopIteration:
+        return model
 
 
 def easy_prove(claim: BoolRef) -> bool:

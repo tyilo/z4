@@ -10,8 +10,10 @@
 * Add the `ByteVec` class
 * Add some helper methods for solving:
   * `easy_solve`
+  * `easy_solve_unique`
   * `find_all_solutions`
   * `easy_prove`
+  * `as_ints`
 
 * Add some helper methods for optimizing:
   * `maximize`

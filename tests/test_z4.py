@@ -9,10 +9,13 @@ from z4 import (
     ByteVec,
     Int,
     Real,
+    Z3MultipleSolutionsError,
     Z3UnboundedError,
     Z3UnknownError,
     Z3UnsatError,
     easy_solve,
+    easy_solve_unique,
+    find_all_solutions,
     maximize,
     minimize,
 )
@@ -112,6 +115,50 @@ class Tests(unittest.TestCase):
         )
         assert m[x] == -2
         assert m[y] == 4
+
+    def test_find_all_solutions_0(self) -> None:
+        a = Int("a")
+        b = Int("b")
+
+        solutions = list(find_all_solutions([a < b, b < a]))
+        assert len(solutions) == 0
+
+    def test_find_all_solutions_2(self) -> None:
+        a = Int("a")
+        b = Int("b")
+
+        solutions = list(find_all_solutions([a >= 0, a < 2, b == 2 * a]))
+        vals = {(m[a].as_long(), m[b].as_long()) for m in solutions}
+        assert vals == {(0, 0), (1, 2)}
+
+    def test_find_all_solutions_3(self) -> None:
+        a = Int("a")
+
+        solutions = list(find_all_solutions([a >= 0, a < 3]))
+        vals = {m[a].as_long() for m in solutions}
+        assert vals == set(range(3))
+
+    def test_easy_solve_unique_unsat(self) -> None:
+        a = Int("a")
+        b = Int("b")
+
+        with pytest.raises(Z3UnsatError):
+            easy_solve_unique([a < b, b < a])
+
+    def test_easy_solve_unique_multiple(self) -> None:
+        a = Int("a")
+        b = Int("b")
+
+        with pytest.raises(Z3MultipleSolutionsError):
+            easy_solve_unique([a == b * 2])
+
+    def test_easy_solve_unique_solution(self) -> None:
+        a = Int("a")
+        b = Int("b")
+
+        m = easy_solve_unique([a == b * 2, b == 3])
+        assert m[a].as_long() == 6
+        assert m[b].as_long() == 3
 
 
 if __name__ == "__main__":
