@@ -1,4 +1,5 @@
 """z3 with some improvements."""
+# ruff: noqa: CPY001
 
 from z3 import *  # noqa: F403, I001
 

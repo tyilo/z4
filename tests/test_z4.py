@@ -1,4 +1,4 @@
-# ruff: noqa: D100, D101, D102, D104, INP001, PLR2004, S101
+# ruff: noqa: CPY001, D100, D101, D102, INP001, PLR2004, S101
 
 import unittest
 from fractions import Fraction
